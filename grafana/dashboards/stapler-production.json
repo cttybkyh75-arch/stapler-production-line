@@ -37,7 +37,7 @@
       "id": 3,
       "options": {"orientation": "auto", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "showThresholdLabels": false, "showThresholdMarkers": true},
       "pluginVersion": "11.5.2",
-      "targets": [{"editorMode": "code", "expr": "avg(stapler_yield_percent)", "legendFormat": "Yield", "refId": "A"}],
+      "targets": [{"editorMode": "code", "expr": "100 * sum(stapler_produced_total) / clamp_min(sum(stapler_produced_total + stapler_rejected_total), 1)", "legendFormat": "Yield", "refId": "A"}],
       "title": "Average Yield",
       "type": "gauge"
     },
