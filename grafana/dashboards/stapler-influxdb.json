@@ -1,55 +1,272 @@
 {
-  "annotations": {"list": []},
+  "annotations": {
+    "list": []
+  },
   "description": "InfluxDB-backed live production, reject, and machine-state data for the stapler line.",
   "editable": true,
   "id": null,
   "panels": [
     {
-      "datasource": {"type": "influxdb", "uid": "stapler-influxdb"},
-      "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}]}, "unit": "short"}, "overrides": []},
-      "gridPos": {"h": 5, "w": 12, "x": 0, "y": 0},
+      "datasource": {
+        "type": "influxdb",
+        "uid": "stapler-influxdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
       "id": 1,
-      "options": {"colorMode": "value", "graphMode": "area", "justifyMode": "center", "orientation": "auto", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "textMode": "auto"},
-      "targets": [{"datasource": {"type": "influxdb", "uid": "stapler-influxdb"}, "query": "from(bucket: \"stapler\")\n  |> range(start: -30d)\n  |> filter(fn: (r) => r._measurement == \"stapler_mes\" and r._field == \"produced\")\n  |> group(columns: [\"order\"])\n  |> last()\n  |> group()\n  |> sum()", "queryType": "flux", "refId": "A"}],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "stapler-influxdb"
+          },
+          "query": "from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart)\n  |> filter(fn: (r) => r._measurement == \"stapler_mes\" and r._field == \"produced\")\n  |> group(columns: [\"order\"])\n  |> last()\n  |> group()\n  |> sum()",
+          "queryType": "flux",
+          "refId": "A"
+        }
+      ],
       "title": "Staplers Produced",
       "type": "stat"
     },
     {
-      "datasource": {"type": "influxdb", "uid": "stapler-influxdb"},
-      "fieldConfig": {"defaults": {"color": {"mode": "thresholds"}, "thresholds": {"mode": "absolute", "steps": [{"color": "green", "value": null}, {"color": "red", "value": 1}]}, "unit": "short"}, "overrides": []},
-      "gridPos": {"h": 5, "w": 12, "x": 12, "y": 0},
+      "datasource": {
+        "type": "influxdb",
+        "uid": "stapler-influxdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 5,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
       "id": 2,
-      "options": {"colorMode": "value", "graphMode": "area", "justifyMode": "center", "orientation": "auto", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "textMode": "auto"},
-      "targets": [{"datasource": {"type": "influxdb", "uid": "stapler-influxdb"}, "query": "from(bucket: \"stapler\")\n  |> range(start: -30d)\n  |> filter(fn: (r) => r._measurement == \"stapler_mes\" and r._field == \"rejected\")\n  |> group(columns: [\"order\"])\n  |> last()\n  |> group()\n  |> sum()", "queryType": "flux", "refId": "A"}],
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "textMode": "auto"
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "stapler-influxdb"
+          },
+          "query": "from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart)\n  |> filter(fn: (r) => r._measurement == \"stapler_mes\" and r._field == \"rejected\")\n  |> group(columns: [\"order\"])\n  |> last()\n  |> group()\n  |> sum()",
+          "queryType": "flux",
+          "refId": "A"
+        }
+      ],
       "title": "Rejected Parts and Staplers",
       "type": "stat"
     },
     {
-      "datasource": {"type": "influxdb", "uid": "stapler-influxdb"},
-      "fieldConfig": {"defaults": {"color": {"mode": "palette-classic"}, "custom": {"drawStyle": "line", "lineWidth": 2, "showPoints": "never", "spanNulls": false}, "unit": "short"}, "overrides": []},
-      "gridPos": {"h": 9, "w": 16, "x": 0, "y": 5},
+      "datasource": {
+        "type": "influxdb",
+        "uid": "stapler-influxdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "showPoints": "never",
+            "spanNulls": false
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 16,
+        "x": 0,
+        "y": 5
+      },
       "id": 3,
-      "options": {"legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "desc"}},
-      "targets": [{"datasource": {"type": "influxdb", "uid": "stapler-influxdb"}, "query": "from(bucket: \"stapler\")\n  |> range(start: v.timeRangeStart)\n  |> filter(fn: (r) => r._measurement == \"stapler_mes\" and r._field == \"produced\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)", "queryType": "flux", "refId": "A"}],
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "stapler-influxdb"
+          },
+          "query": "from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart)\n  |> filter(fn: (r) => r._measurement == \"stapler_mes\" and r._field == \"produced\")\n  |> aggregateWindow(every: v.windowPeriod, fn: last, createEmpty: false)",
+          "queryType": "flux",
+          "refId": "A"
+        }
+      ],
       "title": "Production by Work Order",
       "type": "timeseries"
     },
     {
-      "datasource": {"type": "influxdb", "uid": "stapler-influxdb"},
-      "fieldConfig": {"defaults": {"mappings": [{"options": {"0": {"text": "Idle"}, "1": {"text": "Running"}, "2": {"text": "Done"}, "3": {"text": "Stopped"}, "4": {"text": "Faulted"}}, "type": "value"}], "thresholds": {"mode": "absolute", "steps": [{"color": "gray", "value": null}, {"color": "green", "value": 1}, {"color": "red", "value": 4}]}}, "overrides": []},
-      "gridPos": {"h": 9, "w": 8, "x": 16, "y": 5},
+      "datasource": {
+        "type": "influxdb",
+        "uid": "stapler-influxdb"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "options": {
+                "0": {
+                  "text": "Idle"
+                },
+                "1": {
+                  "text": "Running"
+                },
+                "2": {
+                  "text": "Done"
+                },
+                "3": {
+                  "text": "Stopped"
+                },
+                "4": {
+                  "text": "Faulted"
+                }
+              },
+              "type": "value"
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "gray",
+                "value": null
+              },
+              {
+                "color": "green",
+                "value": 1
+              },
+              {
+                "color": "red",
+                "value": 4
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 8,
+        "x": 16,
+        "y": 5
+      },
       "id": 4,
-      "options": {"cellHeight": "sm", "showHeader": true},
-      "targets": [{"datasource": {"type": "influxdb", "uid": "stapler-influxdb"}, "query": "from(bucket: \"stapler\")\n  |> range(start: -30d)\n  |> filter(fn: (r) => r._measurement == \"stapler_mes\" and r._field == \"status_code\")\n  |> group(columns: [\"order\"])\n  |> last()", "queryType": "flux", "refId": "A"}],
+      "options": {
+        "cellHeight": "sm",
+        "showHeader": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "influxdb",
+            "uid": "stapler-influxdb"
+          },
+          "query": "from(bucket: v.defaultBucket)\n  |> range(start: v.timeRangeStart)\n  |> filter(fn: (r) => r._measurement == \"stapler_mes\" and r._field == \"status_code\")\n  |> group(columns: [\"order\"])\n  |> last()",
+          "queryType": "flux",
+          "refId": "A"
+        }
+      ],
       "title": "Machine State by Work Order",
       "type": "table"
     }
   ],
   "refresh": "5s",
   "schemaVersion": 40,
-  "tags": ["stapler", "influxdb", "MES"],
-  "templating": {"list": []},
-  "time": {"from": "now-15m", "to": "now"},
+  "tags": [
+    "stapler",
+    "influxdb",
+    "MES"
+  ],
+  "templating": {
+    "list": []
+  },
+  "time": {
+    "from": "now-15m",
+    "to": "now"
+  },
   "timezone": "browser",
   "title": "Stapler MES - InfluxDB",
   "uid": "stapler-mes-influxdb",

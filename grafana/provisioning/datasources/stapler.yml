@@ -15,8 +15,8 @@ datasources:
     url: http://influxdb:8086
     jsonData:
       version: Flux
-      organization: ${INFLUXDB_ORG:-stapler}
-      defaultBucket: ${INFLUXDB_BUCKET:-stapler}
+      organization: $INFLUXDB_ORG
+      defaultBucket: $INFLUXDB_BUCKET
       tlsSkipVerify: false
     secureJsonData:
       token: $INFLUXDB_TOKEN

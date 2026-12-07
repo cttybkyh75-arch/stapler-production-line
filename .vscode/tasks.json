@@ -44,6 +44,20 @@
       }
     },
     {
+      "label": "Grafana: Verify services",
+      "type": "shell",
+      "command": "./verify_grafana.sh",
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated",
+        "clear": false
+      }
+    },
+    {
       "label": "Grafana: Stop services",
       "type": "shell",
       "command": "./stop_grafana.sh",

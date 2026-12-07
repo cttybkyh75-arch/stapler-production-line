@@ -15,13 +15,13 @@ A desktop manufacturing simulation for a four-part stapler. The project includes
 2. In VS Code, choose **Terminal → Run Task → Grafana: Start services**. Docker starts InfluxDB, Prometheus, and Grafana.
 3. Choose **Terminal → Run Task → Stapler MES: Start HMI**. The launcher loads `.env` when present and starts the desktop application.
 4. In the HMI, configure work orders and click **START**. Use **STOP** to pause the active order and **RESET** to clear the queue, counters, reject log, and genealogy.
-5. Open [Grafana](http://localhost:3000). Sign in as `admin` with the local password from `.env` (the demo default is `stapler-demo-change-me`). Open **Stapler Production MES - InfluxDB** for the InfluxDB dashboard or **Stapler Production MES** for the Prometheus dashboard.
+5. Open [Grafana](http://localhost:3000). Sign in as `admin` with the local password from `.env` (the demo default is `stapler-demo-change-me`). Open **Stapler MES - InfluxDB** for the InfluxDB dashboard or **Stapler Production MES** for the Prometheus dashboard.
 
-InfluxDB is available at [http://localhost:8086](http://localhost:8086), Prometheus at [http://localhost:9090](http://localhost:9090), and the HMI metrics endpoint at [http://localhost:8000/metrics](http://localhost:8000/metrics). On first startup, wait briefly for Docker services to initialize before opening the dashboards.
+InfluxDB is available at [http://localhost:8086](http://localhost:8086), Prometheus at [http://localhost:9090](http://localhost:9090), and the HMI metrics endpoint at [http://localhost:8000/metrics](http://localhost:8000/metrics). On first startup, wait briefly for Docker services to initialize before opening the dashboards. After the HMI has started, run `./verify_grafana.sh` (or **Grafana: Verify services** in VS Code) to check data-source connectivity, dashboard provisioning, Prometheus scraping, and recent InfluxDB writes.
 
 ### First-time configuration
 
-Copy `.env.example` to `.env` and set your own local passwords and InfluxDB token before starting Docker. The example values are for a local classroom demo. Keep `.env` private; it is ignored by Git. Docker Compose uses the same InfluxDB token that the HMI launcher reads.
+Copy `.env.example` to `.env` before starting Docker. The example values are for a local classroom demo; replace them with your own local passwords and token, and keep `.env` private (it is ignored by Git). Docker Compose passes the same InfluxDB organization, bucket, and token to Grafana that the HMI writer uses.
 
 ```bash
 cp .env.example .env
@@ -60,6 +60,7 @@ Open `StaplerProductionLine.code-workspace`, then choose **Terminal → Run Task
 
 - **Grafana: Start services**
 - **Grafana: Stop services**
+- **Grafana: Verify services**
 - **Stapler MES: Start HMI**
 - **Stapler MES: Run CLI simulation**
 
@@ -73,6 +74,7 @@ The HMI task detects an already-running instance rather than binding a second co
 - `mes_hmi.py` — desktop operator interface and production queue.
 - `metrics_server.py` — Prometheus endpoint and InfluxDB writer.
 - `docker-compose.yml` — InfluxDB, Prometheus, and Grafana services.
+- `verify_grafana.sh` — end-to-end Grafana, datasource, dashboard, scrape, and InfluxDB write verification.
 - `grafana/dashboards/` — provisioned InfluxDB and Prometheus dashboards.
 - `StaplerProductionLine.code-workspace` — named VS Code workspace and terminal settings.
 - [`docs/index.html`](docs/index.html) — project website.

@@ -38,6 +38,8 @@ services:
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-stapler-demo-change-me}
       GF_USERS_ALLOW_SIGN_UP: "false"
       INFLUXDB_TOKEN: ${INFLUXDB_TOKEN:-stapler-demo-influx-token-change-me}
+      INFLUXDB_ORG: ${INFLUXDB_ORG:-stapler}
+      INFLUXDB_BUCKET: ${INFLUXDB_BUCKET:-stapler}
     volumes:
       - grafana-data:/var/lib/grafana
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
