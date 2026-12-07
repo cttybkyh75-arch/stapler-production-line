@@ -622,6 +622,11 @@ class MesHMI(tk.Tk):
         self._reset_queue()
         self._poll()
 
+    def _shutdown(self) -> None:
+        self._stop_event.set()
+        self._metrics_server.close()
+        self.destroy()
+
     # ── UI construction ────────────────────────────────────────────────────────
 
     def _build_ui(self) -> None:
