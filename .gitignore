@@ -2,3 +2,5 @@ __pycache__/
 *.py[cod]
 wo_presets.json
 .env
+/outputs/
+/work/

@@ -83,4 +83,4 @@ The repository includes a GitHub Actions workflow to publish `docs/` with GitHub
 
 ## Academic note
 
-This project adapts the supplied production-line teaching example to staplers. AI assistance was used during implementation; the final project report should disclose the tools used, representative prompts and outputs, corrections made, and benefits, as required by the assignment brief. Add the final report under `docs/` after filling in the student details.
+This project adapts the supplied production-line teaching example to staplers. AI assistance was used during implementation; the final project report should disclose the tools used, representative prompts and outputs, corrections made, and benefits, as required by the assignment brief. Keep the final report in your local `outputs/` folder. Do not put it in `docs/`: that folder is published as the project website and the report contains personal student information.
