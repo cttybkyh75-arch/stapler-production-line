@@ -81,7 +81,7 @@ The HMI task detects an already-running instance rather than binding a second co
 
 ## Website deployment
 
-The repository includes a GitHub Actions workflow to publish `docs/` with GitHub Pages. In the repository settings, enable **Pages → Build and deployment → GitHub Actions**. The site URL follows `https://<owner>.github.io/<repository>/`.
+GitHub Actions publishes the `docs/` folder whenever website changes are pushed to `main`. The project site is live at [stapler-production-line](https://cttybkyh75-arch.github.io/stapler-production-line/). If you fork this repository, enable **Settings → Pages → Build and deployment → GitHub Actions** in your fork.
 
 ## Academic note
 
