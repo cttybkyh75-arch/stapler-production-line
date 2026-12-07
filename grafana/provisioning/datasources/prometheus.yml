@@ -8,3 +8,16 @@ datasources:
     url: http://prometheus:9090
     isDefault: true
     editable: false
+  - name: Stapler InfluxDB
+    uid: stapler-influxdb
+    type: influxdb
+    access: proxy
+    url: http://influxdb:8086
+    jsonData:
+      version: Flux
+      organization: ${INFLUXDB_ORG:-stapler}
+      defaultBucket: ${INFLUXDB_BUCKET:-stapler}
+      tlsSkipVerify: false
+    secureJsonData:
+      token: $INFLUXDB_TOKEN
+    editable: false

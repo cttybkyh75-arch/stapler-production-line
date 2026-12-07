@@ -1,53 +1,86 @@
 # Stapler Production Line MES
 
-A Python simulation of a desktop stapler manufacturing line, adapted from the supplied BallPenProductionLine MES project. It includes a visual production HMI, configurable work orders, simulated part and assembly quality checks, rejection tracking, and genealogy for every shipped stapler.
+A desktop manufacturing simulation for a four-part stapler. The project includes a Python production backend, a Tkinter HMI, component and final quality checks, order tracking, unit genealogy, live InfluxDB storage, Grafana dashboards, and ready-to-run VS Code tasks.
 
-## Product and process
+## Requirements
 
-Each stapler is assembled from four tracked parts:
+- macOS, Windows, or Linux
+- Python 3.10+ with Tkinter available
+- Docker Desktop with Docker Compose
+- VS Code (optional; the project also runs from a terminal)
 
-1. Base
-2. Anvil
-3. Magazine
-4. Top cover
+## Start the project
 
-The simulated line makes and inspects each part, buffers accepted parts, assembles the stapler, runs final quality control, packages it, and records the shipped unit. Defect rates are configurable by the selected part variant.
+1. Open `StaplerProductionLine.code-workspace` in VS Code.
+2. In VS Code, choose **Terminal → Run Task → Grafana: Start services**. Docker starts InfluxDB, Prometheus, and Grafana.
+3. Choose **Terminal → Run Task → Stapler MES: Start HMI**. The launcher loads `.env` when present and starts the desktop application.
+4. In the HMI, configure work orders and click **START**. Use **STOP** to pause the active order and **RESET** to clear the queue, counters, reject log, and genealogy.
+5. Open [Grafana](http://localhost:3000). Sign in as `admin` with the local password from `.env` (the demo default is `stapler-demo-change-me`). Open **Stapler Production MES - InfluxDB** for the InfluxDB dashboard or **Stapler Production MES** for the Prometheus dashboard.
 
-## Run the desktop MES
+InfluxDB is available at [http://localhost:8086](http://localhost:8086), Prometheus at [http://localhost:9090](http://localhost:9090), and the HMI metrics endpoint at [http://localhost:8000/metrics](http://localhost:8000/metrics). On first startup, wait briefly for Docker services to initialize before opening the dashboards.
 
-Python 3.10 or newer is recommended. Tkinter is included with most standard Python installations. Docker Desktop with Compose is needed for the Grafana stack.
+### First-time configuration
 
-```bash
-python3 mes_hmi.py
-```
-
-Use **Configure Work Orders** to set order names, quantities, and part variants. Start the queue to run orders sequentially. The HMI shows live progress, yield, rejects, the active pipeline stage, and a genealogy tree for completed units. Part recipes are stored in `wo_presets.json` after saving.
-
-## View live metrics in Grafana
-
-Start the HMI first so it can publish metrics at `http://localhost:8000/metrics`, then start the dashboards:
+Copy `.env.example` to `.env` and set your own local passwords and InfluxDB token before starting Docker. The example values are for a local classroom demo. Keep `.env` private; it is ignored by Git. Docker Compose uses the same InfluxDB token that the HMI launcher reads.
 
 ```bash
-./start_grafana.sh
+cp .env.example .env
 ```
 
-Open [http://localhost:3000](http://localhost:3000) and sign in with `admin` / `stapler-demo-change-me`. The dashboard is provisioned automatically. Stop Grafana and Prometheus with `./stop_grafana.sh`.
+In VS Code, the **Stapler MES: Run CLI simulation** task runs a short console demonstration. From a terminal, use `./run_mes.sh` for the HMI, `./start_grafana.sh` to start the monitoring stack, and `./stop_grafana.sh` to stop its containers without deleting saved data.
 
-The launch script locates Docker Desktop’s bundled command-line tools on macOS, checks that the engine is running, and starts the stack. Prometheus scrapes the HMI metrics endpoint every two seconds.
+## Production and quality flow
 
-## Run the command-line simulation
+Each finished stapler uses a base, anvil, magazine, and top cover. The simulation makes and checks each part, buffers acceptable parts, assembles one unit, performs final QC, packages accepted units, and records the shipped unit. Defective components and finished staplers are rejected, counted, and shown with the applicable station and reason in the HMI reject log. Every shipped stapler links back to its work order and its four component records.
 
-```bash
-python3 prod.py
-```
+The HMI has **START**, **STOP**, and **RESET** controls. A runtime exception in the production worker changes the line to **Faulted**, reports the error in the HMI, and keeps the failed work order available for retry. The simulation does not connect to physical equipment.
 
-The command-line example produces standard and premium-rate stapler batches and prints station totals.
+## Live data
 
-## Project files
+The HMI exposes Prometheus-format metrics at port 8000. Prometheus scrapes those metrics, while the HMI also writes a two-second snapshot of production, rejects, target, yield, and machine state to InfluxDB 2.x over its HTTP API. Grafana provisions both data sources and two dashboards automatically. The InfluxDB dashboard displays cumulative production, rejects, production by work order, and machine state.
 
-- `prod.py` — product model, stations, and production-line simulation.
-- `work_orders.py` — part catalog, work-order model, and saved recipes.
-- `mes.py` — production counters, statuses, and traceability records.
-- `mes_hmi.py` — desktop HMI and work-order queue.
+The InfluxDB and Grafana dashboard configuration is provisioned from the files in `grafana/` and `prometheus/`. Recreating containers does not remove named volumes; use `docker compose down -v` only if you intentionally want to erase the stored monitoring data.
 
-This is a teaching simulation. Machine stations and quality checks are modeled in software; it does not control physical manufacturing equipment.
+## Assignment requirements map
+
+| Requirement | Project implementation |
+| --- | --- |
+| Product with at least four parts or stages | Base, anvil, magazine, top cover, assembly, final QC, packaging |
+| Python backend and defect explanation | `prod.py`; component and assembly defects are counted and identified in the HMI |
+| HMI start, stop, reset, state, and faults | `mes_hmi.py`; runtime faults are surfaced and the failed order can be retried |
+| InfluxDB database and Grafana display | `metrics_server.py`, `docker-compose.yml`, and the provisioned InfluxDB dashboard |
+| GitHub and Docker workflow | Git history and Docker Compose services; launch tasks are in `.vscode/tasks.json` |
+| Website overview | [`docs/index.html`](docs/index.html); publish with the included GitHub Pages workflow |
+| AI use disclosure | Record prompts, generated code use, corrections, and benefits in the final report appendix |
+| Conclusion and limitations | Discuss the simulation scope, failure modes, and future work in the final report |
+
+## VS Code tasks
+
+Open `StaplerProductionLine.code-workspace`, then choose **Terminal → Run Task**:
+
+- **Grafana: Start services**
+- **Grafana: Stop services**
+- **Stapler MES: Start HMI**
+- **Stapler MES: Run CLI simulation**
+
+The HMI task detects an already-running instance rather than binding a second copy to port 8000.
+
+## Main files
+
+- `prod.py` — component manufacturing, assembly, quality, packaging, and CLI demo.
+- `work_orders.py` — work-order recipes and saved presets.
+- `mes.py` — status, counters, work-order tracking, and genealogy.
+- `mes_hmi.py` — desktop operator interface and production queue.
+- `metrics_server.py` — Prometheus endpoint and InfluxDB writer.
+- `docker-compose.yml` — InfluxDB, Prometheus, and Grafana services.
+- `grafana/dashboards/` — provisioned InfluxDB and Prometheus dashboards.
+- `StaplerProductionLine.code-workspace` — named VS Code workspace and terminal settings.
+- [`docs/index.html`](docs/index.html) — project website.
+
+## Website deployment
+
+The repository includes a GitHub Actions workflow to publish `docs/` with GitHub Pages. In the repository settings, enable **Pages → Build and deployment → GitHub Actions**. The site URL follows `https://<owner>.github.io/<repository>/`.
+
+## Academic note
+
+This project adapts the supplied production-line teaching example to staplers. AI assistance was used during implementation; the final project report should disclose the tools used, representative prompts and outputs, corrections made, and benefits, as required by the assignment brief. Add the final report under `docs/` after filling in the student details.

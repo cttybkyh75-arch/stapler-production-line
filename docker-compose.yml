@@ -1,4 +1,20 @@
 services:
+  influxdb:
+    image: influxdb:2.7
+    container_name: stapler-influxdb
+    ports:
+      - "8086:8086"
+    environment:
+      DOCKER_INFLUXDB_INIT_MODE: setup
+      DOCKER_INFLUXDB_INIT_USERNAME: admin
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUXDB_PASSWORD:-stapler-influx-demo-change-me}
+      DOCKER_INFLUXDB_INIT_ORG: ${INFLUXDB_ORG:-stapler}
+      DOCKER_INFLUXDB_INIT_BUCKET: ${INFLUXDB_BUCKET:-stapler}
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUXDB_TOKEN:-stapler-demo-influx-token-change-me}
+    volumes:
+      - influxdb-data:/var/lib/influxdb2
+    restart: unless-stopped
+
   prometheus:
     image: prom/prometheus:v3.2.1
     container_name: stapler-prometheus
@@ -14,12 +30,14 @@ services:
     container_name: stapler-grafana
     depends_on:
       - prometheus
+      - influxdb
     ports:
       - "3000:3000"
     environment:
       GF_SECURITY_ADMIN_USER: admin
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-stapler-demo-change-me}
       GF_USERS_ALLOW_SIGN_UP: "false"
+      INFLUXDB_TOKEN: ${INFLUXDB_TOKEN:-stapler-demo-influx-token-change-me}
     volumes:
       - grafana-data:/var/lib/grafana
       - ./grafana/provisioning:/etc/grafana/provisioning:ro
@@ -27,5 +45,6 @@ services:
     restart: unless-stopped
 
 volumes:
+  influxdb-data:
   prometheus-data:
   grafana-data:

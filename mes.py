@@ -22,6 +22,7 @@ class LineStatus(Enum):
     RUNNING = "● Running"
     DONE    = "✓ Done"
     STOPPED = "■ Stopped"
+    FAULTED = "⚠ Faulted"
 
 
 @dataclass

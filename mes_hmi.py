@@ -80,6 +80,7 @@ EVT_REJECTED  = "rejected"
 EVT_STAGE     = "stage"
 EVT_STATUS    = "status"
 EVT_STOPPED   = "stopped"
+EVT_FAULT     = "fault"
 
 
 # ── Instrumented production line ───────────────────────────────────────────────
@@ -168,30 +169,32 @@ class InstrumentedLine(ProductionLine):
     # main loop ────────────────────────────────────────────────────────────────
 
     def run_until_done(self) -> None:
-        self._mes.set_status(self.order_number, LineStatus.RUNNING)
-        self._q.put({"type": EVT_STATUS, "order_number": self.order_number,
-                     "msg": LineStatus.RUNNING.value})
+        try:
+            self._mes.set_status(self.order_number, LineStatus.RUNNING)
+            self._q.put({"type": EVT_STATUS, "order_number": self.order_number,
+                         "msg": LineStatus.RUNNING.value})
 
-        while not self._stop.is_set() and len(self.shipped) < self._target:
-            self._refill_bins()
-            if self._stop.is_set():
-                break
-            result = self._assemble_one()
-            if result is not None:
-                stapler, target_met = result
-                self.shipped.append(stapler)
-                if target_met:
-                    break   # target reached — exit loop cleanly
+            while not self._stop.is_set() and len(self.shipped) < self._target:
+                self._refill_bins()
+                if self._stop.is_set():
+                    break
+                result = self._assemble_one()
+                if result is not None:
+                    stapler, target_met = result
+                    self.shipped.append(stapler)
+                    if target_met:
+                        break
 
-        if len(self.shipped) >= self._target:
-            final_status = LineStatus.DONE
-        else:
-            final_status = LineStatus.STOPPED
+            final_status = LineStatus.DONE if len(self.shipped) >= self._target else LineStatus.STOPPED
             self._mes.set_status(self.order_number, final_status)
-
-        self._q.put({"type": EVT_STATUS, "order_number": self.order_number,
-                     "msg": f"{final_status.value}  —  {len(self.shipped)} shipped"})
-        self._q.put({"type": EVT_STOPPED, "order_number": self.order_number})
+            self._q.put({"type": EVT_STATUS, "order_number": self.order_number,
+                         "msg": f"{final_status.value}  —  {len(self.shipped)} shipped"})
+        except Exception as exc:
+            self._mes.set_status(self.order_number, LineStatus.FAULTED)
+            self._q.put({"type": EVT_FAULT, "order_number": self.order_number,
+                         "error": f"{type(exc).__name__}: {exc}"})
+        finally:
+            self._q.put({"type": EVT_STOPPED, "order_number": self.order_number})
 
 
 # ── The single production line panel ────────────────────────────────────────────
@@ -200,7 +203,7 @@ class ProductionLinePanel(tk.LabelFrame):
     """The one physical line: current order, its pipeline/stats, and a
     preview of the next order waiting in the queue."""
 
-    def __init__(self, parent: tk.Widget, on_start, on_stop):
+    def __init__(self, parent: tk.Widget, on_start, on_stop, on_reset):
         super().__init__(
             parent,
             text="  PRODUCTION LINE  ",
@@ -211,6 +214,7 @@ class ProductionLinePanel(tk.LabelFrame):
         )
         self._on_start = on_start
         self._on_stop  = on_stop
+        self._on_reset = on_reset
 
         self._active_stage: str | None       = None
         self._stage_items:  dict[str, tuple] = {}
@@ -250,9 +254,10 @@ class ProductionLinePanel(tk.LabelFrame):
         self._rejected_var = tk.StringVar(value="Rejected: 0")
         self._yield_var    = tk.StringVar(value="Yield: 0.0 %")
 
-        tk.Label(stats, textvariable=self._status_var,
+        self._status_label = tk.Label(stats, textvariable=self._status_var,
                  bg=PANEL, fg=AMBER, font=("Courier New", 9, "bold"),
-                 width=22, anchor="w").grid(row=0, column=0, padx=(0, 10))
+                 width=30, anchor="w")
+        self._status_label.grid(row=0, column=0, padx=(0, 10))
 
         tk.Label(stats, textvariable=self._progress_var,
                  bg=PANEL, fg=GREEN, font=("Courier New", 9)).grid(row=0, column=1, padx=6)
@@ -285,6 +290,14 @@ class ProductionLinePanel(tk.LabelFrame):
             command=self._on_stop,
         )
         self._btn_stop.pack(side="left", padx=6)
+
+        self._btn_reset = tk.Button(
+            btn_row, text="↺  RESET",
+            bg=AMBER, fg="#000", activebackground="#e0a820",
+            font=("Courier New", 10, "bold"), width=10,
+            relief="flat", cursor="hand2", command=self._on_reset,
+        )
+        self._btn_reset.pack(side="left", padx=6)
 
         # Next order preview
         nxt = tk.Frame(self, bg=PANEL, padx=10, pady=6)
@@ -345,6 +358,7 @@ class ProductionLinePanel(tk.LabelFrame):
         self._target_val_var.set(str(work_order.quantity))
         self.reset_pipeline()
         self._status_var.set(LineStatus.IDLE.value)
+        self._status_label.config(fg=AMBER)
         self._progress_var.set(f"Produced:  0 / {work_order.quantity}")
         self._rejected_var.set("Rejected: 0")
         self._yield_var.set("Yield: 0.0 %")
@@ -356,6 +370,7 @@ class ProductionLinePanel(tk.LabelFrame):
         self._target_val_var.set("—")
         self.reset_pipeline()
         self._status_var.set(LineStatus.IDLE.value)
+        self._status_label.config(fg=AMBER)
         self._progress_var.set("Produced:  0 / 0")
         self._rejected_var.set("Rejected: 0")
         self._yield_var.set("Yield: 0.0 %")
@@ -411,6 +426,10 @@ class ProductionLinePanel(tk.LabelFrame):
 
     def set_status_text(self, msg: str) -> None:
         self._status_var.set(msg)
+
+    def set_fault_text(self, msg: str) -> None:
+        self._status_var.set(f"FAULT — {msg}")
+        self._status_label.config(fg=RED)
 
 
 # ── Work-order configuration row / dialog ───────────────────────────────────────
@@ -617,6 +636,7 @@ class MesHMI(tk.Tk):
         self._current_wo: WorkOrder | None      = None
         self._stop_event: threading.Event       = threading.Event()
         self._thread:     threading.Thread | None = None
+        self._reset_requested = False
 
         self._build_ui()
         self._reset_queue()
@@ -655,7 +675,9 @@ class MesHMI(tk.Tk):
         # The single production line
         body = tk.Frame(self, bg=BG, padx=14, pady=10)
         body.pack(fill="x")
-        self._line_panel = ProductionLinePanel(body, self._start_queue, self._stop_queue)
+        self._line_panel = ProductionLinePanel(
+            body, self._start_queue, self._stop_queue, self._request_reset
+        )
         self._line_panel.pack(fill="x")
 
         tk.Frame(self, bg=ACCENT, height=2).pack(fill="x")
@@ -739,7 +761,15 @@ class MesHMI(tk.Tk):
 
     # ── Work order queue ───────────────────────────────────────────────────────
 
-    def _reset_queue(self) -> None:
+    def _reset_queue(self, clear_history: bool = False) -> None:
+        if clear_history:
+            for order in self._work_orders:
+                self._mes.reset_line(order.order_number)
+            self._mes.genealogy.clear()
+            for item in self._tree.get_children(""):
+                self._tree.delete(item)
+            for item in self._gen_tree.get_children(""):
+                self._gen_tree.delete(item)
         self._pending    = list(self._work_orders)
         self._current_wo = None
         self._line_panel.show_idle()
@@ -805,16 +835,39 @@ class MesHMI(tk.Tk):
         self._stop_event.set()
         self._line_panel.enable_stop(False)
 
+    def _request_reset(self) -> None:
+        if self._current_wo is not None:
+            if not messagebox.askyesno(
+                "Reset production queue",
+                "Stop the active order and clear all production, reject, and genealogy records?",
+                parent=self,
+            ):
+                return
+            self._reset_requested = True
+            self._stop_event.set()
+            self._line_panel.enable_stop(False)
+            self._line_panel.set_status_text("Stopping before reset…")
+            return
+        self._reset_queue(clear_history=True)
+
     def _on_order_stopped(self, order_number: int) -> None:
         if self._current_wo is None or self._current_wo.order_number != order_number:
             return
         status = self._mes.data(order_number).status
+        if self._reset_requested:
+            self._reset_requested = False
+            self._reset_queue(clear_history=True)
+            return
         self._current_wo = None
         self._line_panel.refresh(self._mes.data(order_number))
 
         if status == LineStatus.DONE:
             self._launch_next()
         else:
+            if status == LineStatus.FAULTED:
+                failed_order = next((wo for wo in self._work_orders if wo.order_number == order_number), None)
+                if failed_order and all(wo.order_number != order_number for wo in self._pending):
+                    self._pending.insert(0, failed_order)
             self._sync_start_button()
             self._update_queue_summary()
 
@@ -856,6 +909,14 @@ class MesHMI(tk.Tk):
 
                 elif t == EVT_STATUS and is_current:
                     self._line_panel.set_status_text(evt["msg"])
+
+                elif t == EVT_FAULT and is_current:
+                    self._line_panel.set_fault_text(evt["error"])
+                    messagebox.showerror(
+                        "Production line fault",
+                        f"Order #{order_number} stopped because of an error:\n\n{evt['error']}",
+                        parent=self,
+                    )
 
                 elif t == EVT_ASSEMBLED:
                     if is_current:

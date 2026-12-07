@@ -19,4 +19,5 @@ fi
 cd "$PROJECT_DIR"
 docker compose up -d
 printf '\nGrafana:    http://localhost:3000\nPrometheus: http://localhost:9090\n'
-printf 'Grafana login: admin / stapler-demo-change-me\n'
+printf 'InfluxDB:   http://localhost:8086\n'
+printf 'Grafana login: admin / password from .env (demo default: stapler-demo-change-me)\n'
