@@ -70,9 +70,9 @@
       "id": 6,
       "options": {"cellHeight": "sm", "showHeader": true},
       "pluginVersion": "11.5.2",
-      "targets": [{"editorMode": "code", "expr": "stapler_order_status", "format": "table", "instant": true, "legendFormat": "{{order}} / {{status}}", "refId": "A"}],
+      "targets": [{"editorMode": "code", "expr": "stapler_order_status == 1", "format": "table", "instant": true, "legendFormat": "{{order}} / {{status}}", "refId": "A"}],
       "title": "Work Order Status",
-      "type": "table"
+      "type": "table", "transformations": [{"id": "organize", "options": {"excludeByName": {"Time": true, "__name__": true, "instance": true, "job": true, "order_number": true, "Value": true}, "indexByName": {"order": 0, "status": 1}, "renameByName": {"order": "Work Order", "status": "Status"}}}]
     }
   ],
   "refresh": "5s",
@@ -84,6 +84,6 @@
   "timezone": "browser",
   "title": "Stapler Production MES",
   "uid": "stapler-mes-production",
-  "version": 1,
+  "version": 2,
   "weekStart": ""
 }

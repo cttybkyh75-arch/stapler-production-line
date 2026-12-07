@@ -28,12 +28,12 @@ Use **Configure Work Orders** to set order names, quantities, and part variants.
 Start the HMI first so it can publish metrics at `http://localhost:8000/metrics`, then start the dashboards:
 
 ```bash
-docker compose up -d
+./start_grafana.sh
 ```
 
-Open [http://localhost:3000](http://localhost:3000) and sign in with `admin` / `stapler-demo-change-me`. The dashboard is provisioned automatically. Stop Grafana and Prometheus with `docker compose down`; add `-v` only when you want to delete their saved dashboard data.
+Open [http://localhost:3000](http://localhost:3000) and sign in with `admin` / `stapler-demo-change-me`. The dashboard is provisioned automatically. Stop Grafana and Prometheus with `./stop_grafana.sh`.
 
-The stack uses Docker Compose with Prometheus and Grafana. Prometheus scrapes the HMI metrics endpoint every two seconds.
+The launch script locates Docker Desktop’s bundled command-line tools on macOS, checks that the engine is running, and starts the stack. Prometheus scrapes the HMI metrics endpoint every two seconds.
 
 ## Run the command-line simulation
 
